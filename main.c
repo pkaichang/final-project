@@ -10,6 +10,9 @@ int main(void) {
     char line[131];
     char pid[16];
     int price=0;
+    Node *head = NULL;
+    Data data;
+
 
     while(fgets(line, sizeof line, stdin) != NULL) {
         line[strcspn(line, "\r\n")] = '\0';
@@ -17,7 +20,8 @@ int main(void) {
         if (strncmp(line, "IMPORT", 6) == 0) {
             char *split = strtok(line, " ");
             split = strtok(NULL, " ");
-            import(in, split);
+            import(in, split, data);
+
         }
 
         if (strncmp(line, "PRICE", 5) == 0) {

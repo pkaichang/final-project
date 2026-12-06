@@ -3,11 +3,13 @@
 
 #include <stdio.h>
 
+
 typedef struct Data {
     char pid[16];
     char name[35];
     int  qty;
     int  unit_cost;
+    int  batch_id;
 }Data;
 
 typedef struct Node {
@@ -15,6 +17,8 @@ typedef struct Node {
     struct Node *next;
 }Node;
 
-void import(FILE *in,char *split);
+int import(FILE *in,char *split, Data data);
+
+void insert_node(Node **head, Data data);
 
 #endif
