@@ -20,7 +20,8 @@ int main(void) {
         if (strncmp(line, "IMPORT", 6) == 0) {
             char *split = strtok(line, " ");
             split = strtok(NULL, " ");
-            import(in, split, &head);
+            int batches = import(in, split, &head);
+            printf("OK IMPORT %d\n", batches);
         }
 
         if (strncmp(line, "PRICE", 5) == 0) {
