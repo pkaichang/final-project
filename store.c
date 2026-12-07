@@ -17,24 +17,43 @@
     *head = new_node;
 }*/
 
+void parse_stock_line(char *info, char *temp_pid
+                                , char *temp_name
+                                , int temp_qty
+                                , int temp_unit_cost) {
+    char *pos1 = strstr(info , "###");
+    char *pos2 = strstr(info, "@@@");
+    char *pos3 = strstr(info, "&&&");
+    int p1 = pos1 - info;
+    int p2 = pos2 - info;
+    strncpy(temp_pid, info, p1);
+    strncpy(temp_name, pos1 + 3, p2 - p1 - 3);
+    temp_qty = atoi(pos2 + 3);
+    temp_unit_cost = atoi(pos3 + 3);
+}
+
 
 int import(FILE *in,char *split, Product **Product) {
     in = fopen(split, "r");
-    if (in == NULL) printf("ERR FILE_OPEN\n");
+    if (in == NULL) {
+        printf("ERR FILE_OPEN\n");
+        return 0;
+    }
     int batches = 0;
     char info[81];
+
+    char temp_pid[16] = "";
+    char temp_name[35] = "";
+    int  temp_qty;
+    int  temp_unit_cost;
     while(fgets(info, 80, in) != NULL) {
         batches++;
         info[strcspn(info, "\r\n")] = '\0';
-        char *pos1 = strstr(info , "###");
-        char *pos2 = strstr(info, "@@@");
-        char *pos3 = strstr(info, "&&&");
-        int p1 = pos1 - info;
-        int p2 = pos2 - info;
-        strncpy(.pid, info, p1);
-        strncpy(.name, pos1 + 3, p2 - p1 - 3);
-        .qty = atoi(pos2 + 3);
-        .unit_cost = atoi(pos3 + 3);
+        
+        parse_stock_line(info, temp_pid
+            , temp_name, temp_qty, temp_unit_cost);
+
         .batch_id = batches;
-    };
+    }
+    return batches;
 }

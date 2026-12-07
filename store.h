@@ -26,10 +26,14 @@ typedef struct Product {
 
 int import(FILE *in,char *split, Product **Product);
 
+void parse_stock_line(char *info, char *temp_pid
+                                , char *temp_name
+                                , int temp_qty
+                                , int temp_unit_cost);
+
 void create_node();
 
 
-void insert_Product_front(Product **head, Data data);
 
 
 
