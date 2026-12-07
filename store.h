@@ -3,22 +3,34 @@
 
 #include <stdio.h>
 
-
-typedef struct Data {
-    char pid[16];
-    char name[35];
+typedef struct Batch {
     int  qty;
     int  unit_cost;
     int  batch_id;
-}Data;
 
-typedef struct Node {
-    Data data;
-    struct Node *next;
-}Node;
+    struct Batch *next;
+    //Batch.next 則指向同商品的下一個批次
+}Batch;
 
-int import(FILE *in,char *split, Data data);
+typedef struct Product {
+    char pid[16];
+    char name[35];
+    int  price;
 
-void insert_node(Node **head, Data data);
+    Batch *first_batch;
+    //Product.first_batch 指向這個商品最舊的批次
+    struct Product *next;
+    //Product.next 指向下一個商品
+}Product;
+
+
+int import(FILE *in,char *split, Product **Product);
+
+void create_node();
+
+
+void insert_Product_front(Product **head, Data data);
+
+
 
 #endif
