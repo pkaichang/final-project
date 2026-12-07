@@ -56,7 +56,7 @@ int import(FILE *in,char *split, Product **Product) {
             , temp_name, &temp_qty, &temp_unit_cost);
 
         //.batch_id = batches;
-        printf("%s %s %d %d\n", temp_pid, temp_name, temp_qty, temp_unit_cost);
     }
+    fclose(in);
     return batches;
 }

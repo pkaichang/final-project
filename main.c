@@ -21,7 +21,7 @@ int main(void) {
             char *split = strtok(line, " ");
             split = strtok(NULL, " ");
             int batches = import(in, split, &head);
-            printf("OK IMPORT %d\n", batches);
+            if (batches > 0) printf("OK IMPORT %d\n", batches);
         }
 
         if (strncmp(line, "PRICE", 5) == 0) {

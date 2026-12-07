@@ -1,0 +1,8 @@
+1.open powershell
+
+2.
+cd "C:\Users\User\Desktop\C_project\C Final Project\final-project"
+mingw32-make
+.\inventory.exe
+
+3.stdin
