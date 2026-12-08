@@ -72,6 +72,15 @@ void append_batch(Product *product_target, Batch *batch_target) {
     }
 }
 
+Product *find_product(Product *product_head, char *pid) {
+    Product *temp = product_head;
+    while(temp != NULL && strcmp(temp->pid, pid) != 0) {
+        temp = temp->next;
+    }
+    return temp;
+}
+
+
 int import(FILE *in,char *split, Product **Product) {
     in = fopen(split, "r");
     if (in == NULL) {
@@ -91,7 +100,7 @@ int import(FILE *in,char *split, Product **Product) {
         
         parse_stock_line(info, temp_pid
             , temp_name, &temp_qty, &temp_unit_cost);
-
+        
         //.batch_id = batches;
     }
     fclose(in);

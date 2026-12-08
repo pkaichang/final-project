@@ -44,6 +44,6 @@ Batch *create_batch(int qty, int unit_cost, int batch_id);
 void append_batch(Product *product_target, Batch *batch_target);
 
 
-
+Product *find_product(Product *product_head, char *pid);
 
 #endif
