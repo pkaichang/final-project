@@ -59,7 +59,18 @@ Batch *create_batch(int qty, int unit_cost, int batch_id) {
     return new_batch;
 }
 
-
+void append_batch(Product *product_target, Batch *batch_target) {
+    if (product_target->first_batch == NULL) {
+        product_target->first_batch = batch_target; 
+    }
+    else {
+        Batch *temp = product_target->first_batch;
+        while(temp->next != NULL) {
+            temp = temp->next;
+        }
+        temp->next = batch_target;
+    }
+}
 
 int import(FILE *in,char *split, Product **Product) {
     in = fopen(split, "r");
