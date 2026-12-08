@@ -23,15 +23,23 @@ typedef struct Product {
     //Product.next 指向下一個商品
 }Product;
 
-
+//import stock file
 int import(FILE *in,char *split, Product **Product);
 
+//store the product info and batches
 void parse_stock_line(char *info, char *temp_pid
                                 , char *temp_name
                                 , int *temp_qty
                                 , int *temp_unit_cost);
 
-void create_node();
+//find the same pid product:
+void decide_find_or_create_product();
+
+Product *create_product(char *pid, char *name);
+
+
+Batch *create_batch(int qty, int unit_cost, int batch_id);
+
 
 
 

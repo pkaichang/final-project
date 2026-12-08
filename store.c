@@ -21,7 +21,7 @@ void parse_stock_line(char *info, char *temp_pid
                                 , char *temp_name
                                 , int *temp_qty
                                 , int *temp_unit_cost) {
-    char *pos1 = strstr(info , "###");
+    char *pos1 = strstr(info, "###");
     char *pos2 = strstr(info, "@@@");
     char *pos3 = strstr(info, "&&&");
     int p1 = pos1 - info;
@@ -33,6 +33,32 @@ void parse_stock_line(char *info, char *temp_pid
     *temp_qty = atoi(pos2 + 3);
     *temp_unit_cost = atoi(pos3 + 3);
 }
+
+void decide_find_or_create_product() {
+
+}
+
+Product *create_product(char *pid, char *name) {
+    Product *new_product = malloc(sizeof(Product));
+    if (new_product == NULL) return 0;
+    strcpy(new_product->pid,pid);
+    strcpy(new_product->name,name);
+    new_product->price = -1;
+    new_product->first_batch = NULL;
+    new_product->next = NULL;
+    return new_product;
+}
+
+Batch *create_batch(int qty, int unit_cost, int batch_id) {
+    Batch *new_batch = malloc(sizeof(Batch));
+    if (new_batch == NULL) return 0;
+    new_batch->qty = qty;
+    new_batch->unit_cost = unit_cost;
+    new_batch->batch_id = batch_id;
+    new_batch->next = NULL;
+    return new_batch;
+}
+
 
 
 int import(FILE *in,char *split, Product **Product) {
