@@ -102,6 +102,7 @@ int import(FILE *in,char *split, Product **Product) {
             , temp_name, &temp_qty, &temp_unit_cost);
         
         //.batch_id = batches;
+        
     }
     fclose(in);
     return batches;
