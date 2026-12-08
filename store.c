@@ -4,19 +4,6 @@
 #include <string.h>
 #include "store.h"
 
-/*void create_node() {
-    Node *p = malloc(sizeof(Node));
-    p->next = NULL;
-}*/
-
-/*void insert_front(Node **head, Data data) {
-    Node *new_node = malloc(sizeof(Node));
-    if (new_node == NULL) return;
-    new_node->data = data;
-    new_node->next = *head;
-    *head = new_node;
-}*/
-
 void parse_stock_line(char *info, char *temp_pid
                                 , char *temp_name
                                 , int *temp_qty
@@ -80,8 +67,17 @@ Product *find_product(Product *product_head, char *pid) {
     return temp;
 }
 
+Product *get_product_tail(Product **product_head) {
+    Product *temp = *product_head;
+    while(temp->next != NULL) {
+        temp = temp->next;
+    }
+    return temp;
+}
 
-int import(FILE *in,char *split, Product **Product) {
+
+
+int import(FILE *in,char *split, Product **product) {
     in = fopen(split, "r");
     if (in == NULL) {
         printf("ERR FILE_OPEN\n");
@@ -99,10 +95,20 @@ int import(FILE *in,char *split, Product **Product) {
         info[strcspn(info, "\r\n")] = '\0';
         
         parse_stock_line(info, temp_pid
-            , temp_name, &temp_qty, &temp_unit_cost);
+        , temp_name, &temp_qty, &temp_unit_cost);
         
-        //.batch_id = batches;
-        
+        Product *temp_product = find_product(*product, temp_pid);
+        if (temp_product == NULL) {//product is new
+            Product *temp_product_tail = get_product_tail(product);//find the last product
+            temp_product_tail->next = create_product(temp_pid, temp_name);//link the new product
+
+            Batch *temp_batch = create_batch(temp_qty, temp_unit_cost, batches);//create a new batch
+            append_batch(temp_product_tail->next, temp_batch);//link the batch
+        }
+        else {//already have this product
+            Batch *temp_batch = create_batch(temp_qty, temp_unit_cost, batches);//create a new batch
+            append_batch(temp_product->next, temp_batch);//link the batch
+        }
     }
     fclose(in);
     return batches;

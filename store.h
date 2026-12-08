@@ -35,6 +35,7 @@ void parse_stock_line(char *info, char *temp_pid
 //find the same pid product:
 void decide_find_or_create_product();
 
+
 Product *create_product(char *pid, char *name);
 
 
@@ -45,5 +46,8 @@ void append_batch(Product *product_target, Batch *batch_target);
 
 
 Product *find_product(Product *product_head, char *pid);
+
+
+Product *get_product_tail(Product **product_head);
 
 #endif
