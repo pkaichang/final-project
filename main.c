@@ -7,6 +7,7 @@
 
 int main(void) {
     FILE *in = NULL, *out = NULL;
+    int batches = 0;
     char line[131];
     char pid[16];
     int price=0;
@@ -15,13 +16,15 @@ int main(void) {
 
 
     while(fgets(line, sizeof line, stdin) != NULL) {
+        int batches_this_import = 0;
         line[strcspn(line, "\r\n")] = '\0';
 
         if (strncmp(line, "IMPORT", 6) == 0) {
             char *split = strtok(line, " ");
             split = strtok(NULL, " ");
-            int batches = import(in, split, &head);
-            if (batches > 0) printf("OK IMPORT %d\n", batches);
+            batches_this_import += import(in, split, &head, batches);
+            batches += batches_this_import;
+            if (batches_this_import > 0) printf("OK IMPORT %d\n", batches_this_import);
         }
 
         if (strncmp(line, "PRICE", 5) == 0) {

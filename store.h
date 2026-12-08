@@ -24,7 +24,7 @@ typedef struct Product {
 }Product;
 
 //import stock file
-int import(FILE *in,char *split, Product **Product);
+int import(FILE *in,char *split, Product **Product, int batches);
 
 //store the product info and batches
 void parse_stock_line(char *info, char *temp_pid

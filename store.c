@@ -77,39 +77,46 @@ Product *get_product_tail(Product **product_head) {
 
 
 
-int import(FILE *in,char *split, Product **product) {
+int import(FILE *in,char *split, Product **product, int batches) {
     in = fopen(split, "r");
     if (in == NULL) {
         printf("ERR FILE_OPEN\n");
         return 0;
     }
-    int batches = 0;
     char info[81];
-
     char temp_pid[16] = "";
     char temp_name[35] = "";
     int  temp_qty;
     int  temp_unit_cost;
+    int  batches_in_this_import = 0;
     while(fgets(info, 80, in) != NULL) {
         batches++;
+        batches_in_this_import++;
         info[strcspn(info, "\r\n")] = '\0';
         
         parse_stock_line(info, temp_pid
         , temp_name, &temp_qty, &temp_unit_cost);
-        
-        Product *temp_product = find_product(*product, temp_pid);
-        if (temp_product == NULL) {//product is new
-            Product *temp_product_tail = get_product_tail(product);//find the last product
-            temp_product_tail->next = create_product(temp_pid, temp_name);//link the new product
+        if (*product != NULL) {//not the first product
+            Product *temp_product = find_product(*product, temp_pid);
+            if (temp_product == NULL) {//this product is new
+                Product *temp_product_tail = get_product_tail(product);//find the last product
+                temp_product_tail->next = create_product(temp_pid, temp_name);//link the new product
 
-            Batch *temp_batch = create_batch(temp_qty, temp_unit_cost, batches);//create a new batch
-            append_batch(temp_product_tail->next, temp_batch);//link the batch
+                Batch *temp_batch = create_batch(temp_qty, temp_unit_cost, batches);//create a new batch
+                append_batch(temp_product_tail->next, temp_batch);//link the batch under this product (temp_product_tail->next)
+            }
+            else {//already have this product
+                Batch *temp_batch = create_batch(temp_qty, temp_unit_cost, batches);//create a new batch
+                append_batch(temp_product, temp_batch);//link the batch under this product (temp_product)
+            }
         }
-        else {//already have this product
-            Batch *temp_batch = create_batch(temp_qty, temp_unit_cost, batches);//create a new batch
-            append_batch(temp_product->next, temp_batch);//link the batch
-        }
+        else {//no any product yet
+            *product = create_product(temp_pid, temp_name);//link this product as head
+            Batch *temp_batch = create_batch(temp_qty, temp_unit_cost, batches);//create the first batch
+            append_batch(*product, temp_batch);//link the batch under this product (*product)
+        }   
+        
     }
     fclose(in);
-    return batches;
+    return batches_in_this_import;
 }
