@@ -50,4 +50,6 @@ Product *find_product(Product *product_head, char *pid);
 
 Product *get_product_tail(Product **product_head);
 
+void set_price(Product *product_head, char *pid, int price);
+
 #endif

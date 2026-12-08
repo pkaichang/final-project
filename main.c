@@ -33,6 +33,7 @@ int main(void) {
             strcpy(pid,split);
             split = strtok(NULL, " ");
             price = atoi(split);
+            set_price(head, pid, price);
         }
 
         if (strcmp(line, "QUIT") == 0) {

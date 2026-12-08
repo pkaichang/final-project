@@ -1,4 +1,3 @@
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -21,9 +20,6 @@ void parse_stock_line(char *info, char *temp_pid
     *temp_unit_cost = atoi(pos3 + 3);
 }
 
-void decide_find_or_create_product() {
-
-}
 
 Product *create_product(char *pid, char *name) {
     Product *new_product = malloc(sizeof(Product));
@@ -120,3 +116,15 @@ int import(FILE *in,char *split, Product **product, int batches) {
     fclose(in);
     return batches_in_this_import;
 }
+
+void set_price(Product *product_head, char *pid, int price) {
+    Product *temp = find_product(product_head, pid);
+    if (temp == NULL) {
+        printf("ERR NO_PRODUCT\n");
+        return;
+    }
+    temp->price = price;
+    printf("OK PRICE %s %d\n", pid, price);
+    return;
+}
+
