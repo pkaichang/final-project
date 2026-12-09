@@ -52,4 +52,7 @@ void set_price(Product *product_head, char *pid, int price);
 
 void query(Product *product_head, char *pid);
 
+
+void report(Product *product_head);
+
 #endif

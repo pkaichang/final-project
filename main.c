@@ -43,11 +43,15 @@ int main(void) {
             query(head, pid);
         }
 
+        if (strncmp(line, "REPORT", 6) == 0) {
+            
+        }
+
         if (strcmp(line, "QUIT") == 0) {
             puts("BYE");
             return 0;
         }
-        
+
     }
 return 0;
 }
