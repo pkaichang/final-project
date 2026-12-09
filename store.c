@@ -174,6 +174,9 @@ COGS <cogs>
 GIFTCOST <gift_cost>
 PROFIT <profit>
 */
+
+//stock greater than 0
+
 void report(Product *product_head) {
     printf("REPORT\n");
     Product *temp_product = product_head;
@@ -190,7 +193,48 @@ void report(Product *product_head) {
     int cogs = 0;
     int giftcost = 0;
     int profit = 0;
+    Product *record[101];
+    int i = 0;
     while(temp_product != NULL) {
+        stock = 0;
+
+        Batch *temp_batch = temp_product->first_batch;
+        while(temp_batch != NULL) {
+            stock += temp_batch->qty;
+            if (stock > 0) {
+                record[i++] = temp_product;
+                break;
+            }
+        }
+        temp_product = temp_product->next;
+    }
+
+    qsort(record, i, sizeof(Product*), sort_pid);
+    for(int j = 0; j < i; j++) {
+        stock = 0;
+        value = 0;
+        Batch *temp_batch = record[j]->first_batch;
+
+        while(temp_batch != NULL) {
+            stock += temp_batch->qty;
+            value += (temp_batch->qty * temp_batch->unit_cost);
+            temp_batch = temp_batch->next;
+        }
+        if (stock > 0)
+            printf("  %s stock=%d value=%d\n",record[j]->pid, stock, value);
+    }
+    /*REVENUE <revenue>
+    COGS <cogs>
+    GIFTCOST <gift_cost>
+    PROFIT <profit>*/
+    printf("REVENUE %d\n", revenue);
+    printf("COGS %d\n", cogs);
+    printf("GIFTCOST %d\n", giftcost);
+    printf("PROFIT %d\n", profit);
+}
+
+/*
+while(temp_product != NULL) {
         stock = 0;
         value = 0;
 
@@ -204,14 +248,14 @@ void report(Product *product_head) {
             printf("  %s stock=%d value=%d\n",temp_product->pid, stock, value);
         temp_product = temp_product->next;
     }
-    /*REVENUE <revenue>
-    COGS <cogs>
-    GIFTCOST <gift_cost>
-    PROFIT <profit>*/
-    printf("REVENUE %d\n", revenue);
-    printf("COGS %d\n", cogs);
-    printf("GIFTCOST %d\n", giftcost);
-    printf("PROFIT %d\n", profit);
+*/
+
+int sort_pid(const void *a, const void *b) {
+    const Product *x = *(Product *const *)a;
+    const Product *y = *(Product *const *)b;
+    if (strcmp(x->pid, y->pid) < 0) return -1;
+    if (strcmp(x->pid, y->pid) > 0) return 1;
+    return 0;
 }
 
 

@@ -55,5 +55,5 @@ void query(Product *product_head, char *pid);
 
 
 void report(Product *product_head);
-
+int sort_pid(const void *a, const void *b);
 #endif
