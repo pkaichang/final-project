@@ -30,16 +30,24 @@ int main(void) {
         if (strncmp(line, "PRICE", 5) == 0) {
             char *split = strtok(line, " ");
             split = strtok(NULL, " ");
-            strcpy(pid,split);
+            strcpy(pid, split);
             split = strtok(NULL, " ");
             price = atoi(split);
             set_price(head, pid, price);
+        }
+
+        if (strncmp(line, "QUERY", 5) == 0) {
+            char *split = strtok(line, " ");
+            split = strtok(NULL, " ");
+            strcpy(pid, split);
+            query(head, pid);
         }
 
         if (strcmp(line, "QUIT") == 0) {
             puts("BYE");
             return 0;
         }
+        
     }
 return 0;
 }

@@ -32,9 +32,6 @@ void parse_stock_line(char *info, char *temp_pid
                                 , int *temp_qty
                                 , int *temp_unit_cost);
 
-//find the same pid product:
-void decide_find_or_create_product();
-
 
 Product *create_product(char *pid, char *name);
 
@@ -50,6 +47,9 @@ Product *find_product(Product *product_head, char *pid);
 
 Product *get_product_tail(Product **product_head);
 
+
 void set_price(Product *product_head, char *pid, int price);
+
+void query(Product *product_head, char *pid);
 
 #endif

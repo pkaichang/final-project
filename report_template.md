@@ -133,4 +133,4 @@ Known issues: <... or "None known.">
 
 | # | What you used it for | What you adopted, changed or rejected | How you verified it |
 | --- | --- | --- | --- |
-| 1 | 用 Codex 理解project和討論起步方式 | <...> | <...> |
+| 1 | 用 Codex 理解project要求，和其討論函式創建方式、linked list建置邏輯思考 | <...> | <...> |

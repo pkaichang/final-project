@@ -128,3 +128,35 @@ void set_price(Product *product_head, char *pid, int price) {
     return;
 }
 
+void query(Product *product_head, char *pid) {
+    int batch_id;
+    int qty;
+    int unit_cost;
+    int price;
+    int stock = 0;
+    Product *temp = find_product(product_head, pid);
+    price = temp->price;
+    Batch *scan_batch = temp->first_batch;
+    while(scan_batch != NULL) {//get total stocks
+        scan_batch->qty += stock;
+        scan_batch = scan_batch->next;
+    }
+    if (price != -1) {
+        printf("QUERY %s %s price=%d stock=%d\n", temp->pid, temp->name, price, stock);
+    }
+    else {
+        printf("QUERY %s %s price=none stock=%d\n", temp->pid, temp->name, stock);
+    }
+    scan_batch = temp->first_batch;
+    if (stock == 0) return;
+    while(scan_batch != NULL) {//get every single batch info
+        scan_batch->batch_id = batch_id;
+        scan_batch->qty = qty; 
+        scan_batch->unit_cost = unit_cost;
+        printf("#%d qty=%d cost=%d\n", batch_id, qty, unit_cost);
+        scan_batch = scan_batch->next;
+    }
+    return;
+}
+
+
