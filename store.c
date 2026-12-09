@@ -165,8 +165,53 @@ void query(Product *product_head, char *pid) {
     return;
 }
 
+/*
+REPORT
+  <pid> stock=<stock> value=<value>
+  ...
+REVENUE <revenue>
+COGS <cogs>
+GIFTCOST <gift_cost>
+PROFIT <profit>
+*/
 void report(Product *product_head) {
+    printf("REPORT\n");
+    Product *temp_product = product_head;
+    if (temp_product == NULL) {
+        printf("REVENUE 0\n");
+        printf("COGS 0\n");
+        printf("GIFTCOST 0\n");
+        printf("PROFIT 0\n");
+        return;
+    }
+    int stock = 0;
+    int value = 0;
+    int revenue = 0;
+    int cogs = 0;
+    int giftcost = 0;
+    int profit = 0;
+    while(temp_product != NULL) {
+        stock = 0;
+        value = 0;
 
+        Batch *temp_batch = temp_product->first_batch;
+        while(temp_batch != NULL) {
+            stock += temp_batch->qty;
+            value += (temp_batch->qty * temp_batch->unit_cost);
+            temp_batch = temp_batch->next;
+        }
+        if (stock > 0)
+            printf("  %s stock=%d value=%d\n",temp_product->pid, stock, value);
+        temp_product = temp_product->next;
+    }
+    /*REVENUE <revenue>
+    COGS <cogs>
+    GIFTCOST <gift_cost>
+    PROFIT <profit>*/
+    printf("REVENUE %d\n", revenue);
+    printf("COGS %d\n", cogs);
+    printf("GIFTCOST %d\n", giftcost);
+    printf("PROFIT %d\n", profit);
 }
 
 

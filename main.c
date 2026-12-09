@@ -44,7 +44,7 @@ int main(void) {
         }
 
         if (strncmp(line, "REPORT", 6) == 0) {
-            
+            report(head);
         }
 
         if (strcmp(line, "QUIT") == 0) {

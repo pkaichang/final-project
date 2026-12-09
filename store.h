@@ -50,6 +50,7 @@ Product *get_product_tail(Product **product_head);
 
 void set_price(Product *product_head, char *pid, int price);
 
+
 void query(Product *product_head, char *pid);
 
 
