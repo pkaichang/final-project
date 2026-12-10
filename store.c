@@ -202,19 +202,18 @@ Cart *checkout(Product *product_head, Cart *cart_head, char *cid) {
         Product *the_product = find_product(product_head, record[j]->pid);
         if (the_product->price == -1) {
             printf("ERR NO_PRICE\n");
-/////////////////////free the cart,item,node////////////
-            cart_head = (cart_head, cid);
+            cart_head = remove_cart(cart_head, cid);
             return cart_head;
         }
         //get stock
         int stock = get_stock(the_product);
         if (stock < record[j]->qty) {
             printf("ERR INSUFFICIENT %s\n", record[j]->pid);
-/////////////////////free the cart,item,node////////////
-            cart_head = (cart_head, cid);
+            cart_head = remove_cart(cart_head, cid);
             return cart_head;
         }
     }
+    return cart_head;
 }
 
 int sort_cartitem_pid(const void *a, const void *b) {
