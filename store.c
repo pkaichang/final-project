@@ -165,6 +165,99 @@ void add(Product *product_head, Cart *cart_head, char *cid, char *pid, int qty) 
     return;
 }
 
+int get_stock(Product *product) {
+    int stock = 0;
+    Batch *temp = product->first_batch;
+    while(temp != NULL) {
+        stock += temp->qty;
+        temp = temp->next;
+    }
+    return stock;
+}
+
+/*
+RECEIPT <cid>
+  <pid> x<qty> @<price> = <subtotal>
+TOTAL <total>
+COST <cost>
+<gift_lines>
+PROFIT <profit>
+*/
+Cart *checkout(Product *product_head, Cart *cart_head, char *cid) {
+    Cart *the_cart = find_cart(cart_head, cid);
+    if (the_cart == NULL) {
+        printf("ERR NO_CART\n");
+        return cart_head;
+    }
+    CartItem *the_cartitem = the_cart->first_item;
+    CartItem *record[101];
+    int i = 0;
+    while (the_cartitem != NULL) {
+        record[i++] = the_cartitem;
+        the_cartitem = the_cartitem->next;
+    }
+    qsort(record, i, sizeof(CartItem*), sort_cartitem_pid);
+    for(int j = 0; j < i; j++) {
+        //check that pid has a price
+        Product *the_product = find_product(product_head, record[j]->pid);
+        if (the_product->price == -1) {
+            printf("ERR NO_PRICE\n");
+/////////////////////free the cart,item,node////////////
+            cart_head = (cart_head, cid);
+            return cart_head;
+        }
+        //get stock
+        int stock = get_stock(the_product);
+        if (stock < record[j]->qty) {
+            printf("ERR INSUFFICIENT %s\n", record[j]->pid);
+/////////////////////free the cart,item,node////////////
+            cart_head = (cart_head, cid);
+            return cart_head;
+        }
+    }
+}
+
+int sort_cartitem_pid(const void *a, const void *b) {
+    const CartItem *x = *(CartItem *const *)a;
+    const CartItem *y = *(CartItem *const *)b;
+    if (strcmp(x->pid, y->pid) < 0) return -1;
+    if (strcmp(x->pid, y->pid) > 0) return 1;
+    return 0;
+}
+
+Cart *remove_cart(Cart *cart_head,char *cid) {
+    Cart *current_cart = cart_head;
+    Cart *previous_cart = NULL;
+    CartItem *current_cartitem = NULL;
+    CartItem *previous_cartitem = NULL;
+    while(current_cart != NULL && strcmp(current_cart->cid, cid) != 0) {
+        previous_cart = current_cart;
+        current_cart = current_cart->next;
+    }
+    if (current_cart == NULL) {//can't find
+        return cart_head;
+    }
+
+    if (previous_cart == NULL) {//remove head's item, head
+        cart_head = cart_head->next;//link
+    }
+    else {//remove middle
+        previous_cart->next = current_cart->next;//link
+    }
+
+    previous_cartitem = current_cart->first_item;
+    current_cartitem = previous_cartitem;
+    while(current_cartitem != NULL) {
+        
+        current_cartitem = current_cartitem->next;
+        free(previous_cartitem);
+        previous_cartitem = current_cartitem;
+    }
+    free(current_cart);
+
+    return cart_head;
+}
+
 
 int import(FILE *in,char *split, Product **product, int batches) {
     in = fopen(split, "r");

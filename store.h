@@ -80,4 +80,14 @@ Cart *find_cart(Cart *cart_head, char *cid);
 CartItem *find_cartitem(Cart *cart_head, char *cid, char *pid);
 
 void add(Product *product_head, Cart *cart_head, char *cid, char *pid, int qty);
+
+int get_stock(Product *product);
+
+Cart *checkout(Product *product_head, Cart *cart_head, char *cid);
+
+int sort_cartitem_pid(const void *a, const void *b);
+
+//return new cart_head
+Cart *remove_cart(Cart *cart_head,char *cid);
+
 #endif

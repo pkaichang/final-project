@@ -68,6 +68,13 @@ int main(void) {
             add(head, c_head, cid, pid, qty);
         }
 
+        if (strncmp(line, "CHECKOUT", 8) == 0) {
+            char *split = strtok(line , " ");
+            split = strtok(NULL, " ");
+            strcpy(cid, split);
+            c_head = checkout(head, c_head, cid);
+        }
+
         if (strcmp(line, "QUIT") == 0) {
             puts("BYE");
             return 0;
