@@ -183,8 +183,10 @@ COST <cost>
 <gift_lines>
 PROFIT <profit>
 */
-Cart *checkout(Product *product_head, Cart *cart_head, char *cid) {
+Cart *checkout(Product *product_head, Cart *cart_head, Totals *totals, Promo *promo, char *cid) {
     int COST = 0;
+    int TOTAL = 0;//營收
+    int apply_active = 0;
     Cart *the_cart = find_cart(cart_head, cid);
     if (the_cart == NULL) {
         printf("ERR NO_CART\n");
@@ -213,14 +215,38 @@ Cart *checkout(Product *product_head, Cart *cart_head, char *cid) {
             cart_head = remove_cart(cart_head, cid);
             return cart_head;
         }
+        if (promo->active == 1)
+        if (strcmp(record[j]->pid, promo->A) == 0 && record[j]->qty >= promo->N) {
+            apply_active = 1;
+        }
     }
+    printf("RECEIPT %s\n", cid);
     for(int j = 0; j < i; j++) {
-        char pid[16] = record[j]->pid;
-        COST += take_stock(find_product(product_head, pid), record[j]->qty);
+        int sub_TOTAL;
+        int sub_COST = take_stock(find_product(product_head, record[j]->pid), record[j]->qty);
+        COST += sub_COST;
+        if (apply_active == 1 && strcmp(record[j]->pid, promo->B) == 0) {
+            sub_TOTAL = (find_product(product_head, record[j]->pid)->price * record[j]->qty * promo->P + 50) / 100;
+            printf("  %s x%d @%d *%d%% = %d\n", record[j]->pid, record[j]->qty, find_product(product_head, record[j]->pid)->price,promo->P , sub_TOTAL);
+        }
+        else {
+            sub_TOTAL = find_product(product_head, record[j]->pid)->price * record[j]->qty;
+            printf("  %s x%d @%d = %d\n", record[j]->pid, record[j]->qty, find_product(product_head, record[j]->pid)->price, sub_TOTAL);
+        }
+        TOTAL += sub_TOTAL;
     }
+    totals->revenue += TOTAL;
+    totals->cogs += COST;
+    //totals->gift_cost += 
+    printf("TOTAL %d\n", TOTAL);
+    printf("COST %d\n", COST);
+    printf("GIFT none\n");//"GIFT %s @%d\n"////////////////
+    printf("PROFIT %d\n", TOTAL - COST);
+    cart_head = remove_cart(cart_head, cid);
     return cart_head;
 }
 
+//成本
 int take_stock(Product *product, int qty) {
     int remain = qty;
     int COST = 0;
@@ -396,22 +422,19 @@ PROFIT <profit>
 
 //stock greater than 0
 
-void report(Product *product_head) {
+void report(Product *product_head, Totals *totals) {
     printf("REPORT\n");
     Product *temp_product = product_head;
     if (temp_product == NULL) {
-        printf("REVENUE 0\n");
-        printf("COGS 0\n");
-        printf("GIFTCOST 0\n");
-        printf("PROFIT 0\n");
+        printf("REVENUE %d\n", totals->revenue);
+        printf("COGS %d\n", totals->cogs);
+        printf("GIFTCOST %d\n", totals->gift_cost);
+        printf("PROFIT %d\n", totals->revenue - totals->cogs - totals->gift_cost);
         return;
     }
     int stock = 0;
     int value = 0;
-    int revenue = 0;
-    int cogs = 0;
-    int giftcost = 0;
-    int profit = 0;
+
     Product *record[101];
     int i = 0;
     while(temp_product != NULL) {
@@ -446,10 +469,10 @@ void report(Product *product_head) {
     COGS <cogs>
     GIFTCOST <gift_cost>
     PROFIT <profit>*/
-    printf("REVENUE %d\n", revenue);
-    printf("COGS %d\n", cogs);
-    printf("GIFTCOST %d\n", giftcost);
-    printf("PROFIT %d\n", profit);
+    printf("REVENUE %d\n", totals->revenue);
+    printf("COGS %d\n", totals->cogs);
+    printf("GIFTCOST %d\n", totals->gift_cost);
+    printf("PROFIT %d\n", totals->revenue - totals->cogs - totals->gift_cost);
 }
 
 /*
@@ -474,6 +497,12 @@ int sort_pid(const void *a, const void *b) {
     const Product *y = *(Product *const *)b;
     if (strcmp(x->pid, y->pid) < 0) return -1;
     if (strcmp(x->pid, y->pid) > 0) return 1;
+    return 0;
+}
+
+int promof(Promo *promo) {
+    promo->active = 1;
+    printf("OK PROMO\n");
     return 0;
 }
 

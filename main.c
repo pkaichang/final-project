@@ -6,7 +6,7 @@
 //#include <>
 
 int main(void) {
-    FILE *in = NULL, *out = NULL;
+    FILE *in = NULL;
     int batches = 0;
     char line[131];
     char pid[16];
@@ -15,7 +15,9 @@ int main(void) {
     int qty;
     Product *head = NULL;
     Cart *c_head = NULL;
-
+    Totals totals = {0,0,0};
+    Promo promo;
+    promo.active = 0;
 
 
     while(fgets(line, sizeof line, stdin) != NULL) {
@@ -47,7 +49,7 @@ int main(void) {
         }
 
         if (strncmp(line, "REPORT", 6) == 0) {
-            report(head);
+            report(head, &totals);
         }
 
         if (strncmp(line, "CART", 4) == 0) {
@@ -72,8 +74,22 @@ int main(void) {
             char *split = strtok(line , " ");
             split = strtok(NULL, " ");
             strcpy(cid, split);
-            c_head = checkout(head, c_head, cid);
+            c_head = checkout(head, c_head, &totals, &promo, cid);
         }
+
+        if (strncmp(line, "PROMO", 5) == 0) {
+            char *split = strtok(line, " ");
+            split = strtok(NULL, " ");
+            strcpy(promo.A, split);
+            split = strtok(NULL, " ");
+            promo.N = atoi(split);
+            split = strtok(NULL, " ");
+            strcpy(promo.B, split);
+            split = strtok(NULL, " ");
+            promo.P = atoi(split);
+            promof(&promo);
+        }
+
 
         if (strcmp(line, "QUIT") == 0) {
             puts("BYE");

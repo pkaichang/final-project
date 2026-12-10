@@ -35,6 +35,21 @@ typedef struct Cart {
     struct Cart *next;
 }Cart;
 
+typedef struct Totals {
+    int revenue;
+    int cogs;
+    int gift_cost;
+}Totals;
+
+typedef struct Promo {
+    char A[16];
+    int N;
+    char B[16];
+    int P;
+    int active;// 0/1
+}Promo;
+
+
 //import stock file
 int import(FILE *in,char *split, Product **Product, int batches);
 
@@ -66,7 +81,7 @@ void set_price(Product *product_head, char *pid, int price);
 void query(Product *product_head, char *pid);
 
 
-void report(Product *product_head);
+void report(Product *product_head, Totals *totals);
 int sort_pid(const void *a, const void *b);
 
 Cart *create_cart(char *cid);
@@ -83,7 +98,7 @@ void add(Product *product_head, Cart *cart_head, char *cid, char *pid, int qty);
 
 int get_stock(Product *product);
 
-Cart *checkout(Product *product_head, Cart *cart_head, char *cid);
+Cart *checkout(Product *product_head, Cart *cart_head, Totals *totals, Promo *promo, char *cid);
 
 int sort_cartitem_pid(const void *a, const void *b);
 
@@ -92,5 +107,7 @@ Cart *remove_cart(Cart *cart_head,char *cid);
 
 //return COST
 int take_stock(Product *product, int qty);
+
+int promof(Promo *promo);
 
 #endif
