@@ -33,6 +33,8 @@ Product *create_product(char *pid, char *name) {
     return new_product;
 }
 
+
+
 Batch *create_batch(int qty, int unit_cost, int batch_id) {
     Batch *new_batch = malloc(sizeof(Batch));
     if (new_batch == NULL) return 0;
@@ -73,6 +75,41 @@ Product *get_product_tail(Product **product_head) {
     return temp;
 }
 
+Cart *create_cart(char *cid) {
+    Cart *new_cart = malloc(sizeof(Cart));
+    if (new_cart == NULL) return 0;
+    strcpy(new_cart->cid,cid);
+    new_cart->first_item = NULL;
+    new_cart->next = NULL;
+    return new_cart;
+}
+
+CartItem *create_cartitem(char *pid, int qty) {
+    CartItem *new_cartitem = malloc(sizeof(CartItem));
+    if (new_cartitem == NULL) return 0;
+
+    strcpy(new_cartitem->pid, pid);
+    new_cartitem->qty = qty;
+    new_cartitem->next = NULL;
+    return new_cartitem;
+}
+
+Cart *link_cart(Cart *cart_head, char *cid) {
+    Cart *new_cart = create_cart(cid);
+    if (new_cart == NULL) return cart_head;
+    if (cart_head == NULL) {
+        cart_head = new_cart;
+    }
+    else {
+        Cart *temp = cart_head;
+        while(temp->next != NULL) {
+            temp = temp->next;
+        }
+        temp->next = new_cart;
+    }
+    printf("OK CART %s\n", cid);
+    return cart_head;
+}
 
 
 int import(FILE *in,char *split, Product **product, int batches) {

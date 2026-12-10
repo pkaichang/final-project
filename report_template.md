@@ -114,11 +114,19 @@ Known issues: <... or "None known.">
 - **Cause:** 以PRICE為例:pid 的長度不固定，故不能用固定指標位置讀取 pid 和 price
 - **Fix:** in main.c, main(), use function: strtok(line, " "), atoi().
 
-### Problem 2: <short title>
+### Problem 2: REPORT 的商品排序
 
-- **Problem:** <what went wrong and how you noticed>
-- **Cause:** <the real reason>
-- **Fix:** <what you changed, in which file and function>
+- **Problem:** 我發現在command REPORT printf出商品資訊時不會符合"list in ID order".
+- **Cause:** 我商品的 linked list按照商品加入順序排列，而不是按照pid排列，沒有設計排列的函式。
+- **Fix:** 另外建立商品指標陣列，使用 qsort 依商品 ID 排序。qsort 傳入的是「陣列元素的地址」，而陣列元素本身又是指標，因此需要再解參考一次才能取得商品節點。
+- const Product **：指向「指向唯讀商品的指標」。
+- Product *const *：指向「不可透過此方式修改的商品指標」。
+
+### Problem 3: C 的宣告有先後順序。
+
+- **Problem:** 我發現在command REPORT printf出商品資訊時不會符合"list in ID order".
+- **Cause:** 我商品的 linked list按照商品加入順序排列，而不是按照pid排列，沒有設計排列的函式。
+- **Fix:** 
 
 ## 6. AI Usage
 

@@ -10,8 +10,10 @@ int main(void) {
     int batches = 0;
     char line[131];
     char pid[16];
+    char cid[16];
     int price=0;
     Product *head = NULL;
+    Cart *c_head = NULL;
 
 
 
@@ -45,6 +47,13 @@ int main(void) {
 
         if (strncmp(line, "REPORT", 6) == 0) {
             report(head);
+        }
+
+        if (strncmp(line, "CART", 4) == 0) {
+            char *split = strtok(line, " ");
+            split = strtok(NULL, " ");
+            strcpy(cid, split);
+            c_head = link_cart(c_head, cid);
         }
 
         if (strcmp(line, "QUIT") == 0) {

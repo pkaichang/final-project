@@ -23,6 +23,18 @@ typedef struct Product {
     //Product.next 指向下一個商品
 }Product;
 
+typedef struct CartItem {
+    char pid[16];
+    int qty;//how many you want to buy
+    struct CartItem *next;
+}CartItem;
+
+typedef struct Cart {
+    char cid[16];
+    CartItem *first_item;
+    struct Cart *next;
+}Cart;
+
 //import stock file
 int import(FILE *in,char *split, Product **Product, int batches);
 
@@ -56,4 +68,10 @@ void query(Product *product_head, char *pid);
 
 void report(Product *product_head);
 int sort_pid(const void *a, const void *b);
+
+Cart *create_cart(char *cid);
+CartItem *create_cartitem(char *pid, int qty);
+Cart *link_cart(Cart *cart_head, char *cid);
+
+
 #endif
