@@ -127,10 +127,42 @@ CartItem *find_cartitem(Cart *cart_head, char *cid, char *pid) {
     }
     CartItem *item = temp->first_item;
     while(item != NULL && strcmp(item->pid, pid) != 0) {
-        
+        item = item->next;
     }
-    
+    return item;
+}
 
+void add(Product *product_head, Cart *cart_head, char *cid, char *pid, int qty) {
+    Cart *the_cart = find_cart(cart_head, cid);
+    if (the_cart == NULL) {
+        printf("ERR NO_CART\n");
+        return;
+    }
+    if (find_product(product_head, pid) == NULL) {
+        printf("ERR NO_PRODUCT\n");
+        return;
+    }
+    CartItem *temp = find_cartitem(cart_head, cid, pid);//NULL:no pid
+    if (temp == NULL) {
+        if (the_cart->first_item == NULL) {//cart has 0 item
+            the_cart->first_item = create_cartitem(pid, qty);
+            temp = the_cart->first_item;
+        }
+        else {
+            temp = the_cart->first_item;
+            while(temp->next != NULL) {
+                temp = temp->next;
+            }
+            temp->next = create_cartitem(pid, qty);
+            temp = temp->next;
+        }
+    }
+    else {
+        temp->qty += qty;
+    }
+    if (temp == NULL) return;
+    printf("OK ADD %s %s %d\n", cid, pid, temp->qty);
+    return;
 }
 
 

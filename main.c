@@ -12,6 +12,7 @@ int main(void) {
     char pid[16];
     char cid[16];
     int price=0;
+    int qty;
     Product *head = NULL;
     Cart *c_head = NULL;
 
@@ -54,6 +55,17 @@ int main(void) {
             split = strtok(NULL, " ");
             strcpy(cid, split);
             c_head = link_cart(c_head, cid);
+        }
+
+        if (strncmp(line, "ADD", 3) == 0) {
+            char *split = strtok(line, " ");
+            split = strtok(NULL, " ");
+            strcpy(cid, split);
+            split = strtok(NULL, " ");
+            strcpy(pid, split);
+            split = strtok(NULL, " ");
+            qty = atoi(split);
+            add(head, c_head, cid, pid, qty);
         }
 
         if (strcmp(line, "QUIT") == 0) {

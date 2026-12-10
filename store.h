@@ -70,9 +70,14 @@ void report(Product *product_head);
 int sort_pid(const void *a, const void *b);
 
 Cart *create_cart(char *cid);
+
 CartItem *create_cartitem(char *pid, int qty);
+
 Cart *link_cart(Cart *cart_head, char *cid);
+
 Cart *find_cart(Cart *cart_head, char *cid);
+//NULL:no cart have pid
 CartItem *find_cartitem(Cart *cart_head, char *cid, char *pid);
 
+void add(Product *product_head, Cart *cart_head, char *cid, char *pid, int qty);
 #endif
