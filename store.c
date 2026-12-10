@@ -500,11 +500,14 @@ int sort_pid(const void *a, const void *b) {
     return 0;
 }
 
-int promof(Promo *promo) {
+void promof(Promo *promo) {
     promo->active = 1;
     printf("OK PROMO\n");
-    return 0;
+    return;
 }
 
+Product *pick_gift(Product *product_head) {
+    
+}
 
 

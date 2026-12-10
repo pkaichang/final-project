@@ -108,6 +108,8 @@ Cart *remove_cart(Cart *cart_head,char *cid);
 //return COST
 int take_stock(Product *product, int qty);
 
-int promof(Promo *promo);
+void promof(Promo *promo);
+
+Product *pick_gift(Product *product_head);
 
 #endif
