@@ -111,6 +111,28 @@ Cart *link_cart(Cart *cart_head, char *cid) {
     return cart_head;
 }
 
+Cart *find_cart(Cart *cart_head, char *cid) {
+    Cart *temp = cart_head;
+    while(temp != NULL && strcmp(temp->cid, cid) != 0) {
+        temp = temp->next;
+    }
+    return temp;
+}
+
+CartItem *find_cartitem(Cart *cart_head, char *cid, char *pid) {
+    Cart *temp = find_cart(cart_head, cid);
+    if (temp == NULL) {
+        printf("ERR NO_CART\n");
+        return 0;
+    }
+    CartItem *item = temp->first_item;
+    while(item != NULL && strcmp(item->pid, pid) != 0) {
+        
+    }
+    
+
+}
+
 
 int import(FILE *in,char *split, Product **product, int batches) {
     in = fopen(split, "r");

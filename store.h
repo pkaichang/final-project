@@ -72,6 +72,7 @@ int sort_pid(const void *a, const void *b);
 Cart *create_cart(char *cid);
 CartItem *create_cartitem(char *pid, int qty);
 Cart *link_cart(Cart *cart_head, char *cid);
-
+Cart *find_cart(Cart *cart_head, char *cid);
+CartItem *find_cartitem(Cart *cart_head, char *cid, char *pid);
 
 #endif
