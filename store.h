@@ -90,4 +90,7 @@ int sort_cartitem_pid(const void *a, const void *b);
 //return new cart_head
 Cart *remove_cart(Cart *cart_head,char *cid);
 
+//return COST
+int take_stock(Product *product, int qty);
+
 #endif

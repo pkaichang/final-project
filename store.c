@@ -184,6 +184,7 @@ COST <cost>
 PROFIT <profit>
 */
 Cart *checkout(Product *product_head, Cart *cart_head, char *cid) {
+    int COST = 0;
     Cart *the_cart = find_cart(cart_head, cid);
     if (the_cart == NULL) {
         printf("ERR NO_CART\n");
@@ -213,8 +214,43 @@ Cart *checkout(Product *product_head, Cart *cart_head, char *cid) {
             return cart_head;
         }
     }
+    for(int j = 0; j < i; j++) {
+        char pid[16] = record[j]->pid;
+        COST += take_stock(find_product(product_head, pid), record[j]->qty);
+    }
     return cart_head;
 }
+
+int take_stock(Product *product, int qty) {
+    int remain = qty;
+    int COST = 0;
+    Batch *current_batch = product->first_batch;
+    while(current_batch != NULL && remain > 0) {
+        if (remain > current_batch->qty) {
+            remain -= current_batch->qty;
+            COST += current_batch->qty * current_batch->unit_cost;
+            current_batch->qty = 0;//要先更新商品的 first_batch，再釋放舊批次。
+            product->first_batch = current_batch->next;
+            free(current_batch);
+            current_batch = product->first_batch;
+        }
+        else if (remain < current_batch->qty) {
+            current_batch->qty -= remain;
+            COST += remain * current_batch->unit_cost;
+            remain = 0;
+        }
+        else {
+            COST += remain * current_batch->unit_cost;
+            current_batch->qty = 0;
+            remain = 0;
+            product->first_batch = current_batch->next;
+            free(current_batch);
+            current_batch = product->first_batch;
+        }
+    }
+    return COST;
+}
+
 
 int sort_cartitem_pid(const void *a, const void *b) {
     const CartItem *x = *(CartItem *const *)a;
