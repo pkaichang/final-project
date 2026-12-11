@@ -17,8 +17,6 @@
 | `main.c` | 讀取指令、解析參數、保存系統狀態，並呼叫其他檔案的函式。負責 SAVE／LOAD 的開關檔及 QUIT 清理。 | `main()`；商品起點 `head`、購物車起點 `c_head`、批次計數 `batches`、`promo`、`totals` |
 | `store.c` | 實作商品與批次串列、購物車、結帳、促銷、贈品、報表、存讀檔及記憶體釋放。 | `import()`、`add()`、`checkout()`、`take_stock()`、`pick_gift()`、`query()`、`report()`、`save()`、`load()`、`free_all()`、`free_all_carts()` 等 |
 | `store.h` | 讓不同 `.c` 檔案共用資料型別與函式介面。 | `Batch`、`Product`、`CartItem`、`Cart`、`Totals`、`Promo` 定義及函式宣告 |
-| `struct.c` | 目前僅包含 `#include "store.h"`，沒有實作函式，也未列入 Makefile 的編譯來源。 | 無；結構定義集中於 `store.h` |
-| `checker.c` | 助教提供的獨立測試工具，比對標準輸出與存檔。它有自己的 `main()`，不屬於 inventory 的編譯來源。 | 獨立建置並執行 checker |
 
 Makefile 的 `SRCS` 為 `main.c store.c`，`HDRS` 為 `store.h`。程式以 C 與標準函式庫實作，沒有在 `.c` 檔中 include 另一個 `.c` 檔。
 
@@ -131,7 +129,7 @@ QUIT 時，`main.c: main()` 呼叫 `free_all()` 釋放所有批次與商品，�
 
 `store.c: checkout()` 分成檢查與實際結帳兩階段。
 
-1. 以 `find_cart()` 找到指定購物車指標，收進商品指標陣列，然後用 `qsort()` 與 `sort_cartitem_pid()` 依商品 ID 排序。
+1. 以 `find_cart()` 找到指定購物車指標，收進購物車品項指標陣列，然後用 `qsort()` 與 `sort_cartitem_pid()` 依商品 ID 排序。
 2. 按排序後的順序逐項檢查。每個商品先檢查售價，再以 `get_stock()` 檢查庫存。遇到第一個錯誤就印出訊息，呼叫 `remove_cart()` 關閉購物車並返回。不扣貨或更新累計金額。
 3. 全部檢查通過後才進入計價與扣貨迴圈。若目前促銷有效，而且購物車中 A 的數量達到 N，B 的整行小計使用整數公式 `(price * qty * P + 50) / 100`。其他商品使用原價乘數量。收據仍顯示原始售價，折扣行另顯示百分比。
 4. `take_stock()` 處理 FIFO。需求大於目前批次數量時，取完整批並繼續下一批；小於時，只減少該批剩餘數量；剛好用完時也立即移除該批。各次取貨數量乘以該批成本，合計後回傳在 `COST` 累加。
@@ -174,7 +172,7 @@ LOAD 的開檔檢查位於所有清理操作之前，因此開檔失敗時，商
 
 ## 4. Testing
 
-使用的命令為：
+使用的命令：
 
 ```text
 mingw32-make

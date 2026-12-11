@@ -175,17 +175,9 @@ int get_stock(Product *product) {
     return stock;
 }
 
-/*
-RECEIPT <cid>
-  <pid> x<qty> @<price> = <subtotal>
-TOTAL <total>
-COST <cost>
-<gift_lines>
-PROFIT <profit>
-*/
 Cart *checkout(Product *product_head, Cart *cart_head, Totals *totals, Promo *promo, char *cid) {
     int COST = 0;
-    int TOTAL = 0;//營收
+    int TOTAL = 0;
     int apply_active = 0;
     Cart *the_cart = find_cart(cart_head, cid);
     if (the_cart == NULL) {
@@ -201,22 +193,19 @@ Cart *checkout(Product *product_head, Cart *cart_head, Totals *totals, Promo *pr
     }
     qsort(record, i, sizeof(CartItem*), sort_cartitem_pid);
     for(int j = 0; j < i; j++) {
-        //check that pid has a price
         Product *the_product = find_product(product_head, record[j]->pid);
         if (the_product->price == -1) {
             printf("ERR NO_PRICE\n");
             cart_head = remove_cart(cart_head, cid);
             return cart_head;
         }
-        //get stock
         int stock = get_stock(the_product);
         if (stock < record[j]->qty) {
             printf("ERR INSUFFICIENT %s\n", record[j]->pid);
             cart_head = remove_cart(cart_head, cid);
             return cart_head;
         }
-        if (promo->active == 1)
-        if (strcmp(record[j]->pid, promo->A) == 0 && record[j]->qty >= promo->N) {
+        if (promo->active == 1 && strcmp(record[j]->pid, promo->A) == 0 && record[j]->qty >= promo->N) {
             apply_active = 1;
         }
     }
@@ -269,7 +258,6 @@ Cart *checkout(Product *product_head, Cart *cart_head, Totals *totals, Promo *pr
     return cart_head;
 }
 
-//成本
 int take_stock(Product *product, int qty) {
     int remain = qty;
     int COST = 0;
@@ -278,7 +266,7 @@ int take_stock(Product *product, int qty) {
         if (remain > current_batch->qty) {
             remain -= current_batch->qty;
             COST += current_batch->qty * current_batch->unit_cost;
-            current_batch->qty = 0;//要先更新商品的 first_batch，再釋放舊批次。
+            current_batch->qty = 0;
             product->first_batch = current_batch->next;
             free(current_batch);
             current_batch = product->first_batch;
@@ -300,7 +288,6 @@ int take_stock(Product *product, int qty) {
     return COST;
 }
 
-
 int sort_cartitem_pid(const void *a, const void *b) {
     const CartItem *x = *(CartItem *const *)a;
     const CartItem *y = *(CartItem *const *)b;
@@ -318,15 +305,15 @@ Cart *remove_cart(Cart *cart_head,char *cid) {
         previous_cart = current_cart;
         current_cart = current_cart->next;
     }
-    if (current_cart == NULL) {//can't find
+    if (current_cart == NULL) {
         return cart_head;
     }
 
-    if (previous_cart == NULL) {//remove head's item, head
-        cart_head = cart_head->next;//link
+    if (previous_cart == NULL) {
+        cart_head = cart_head->next;
     }
-    else {//remove middle
-        previous_cart->next = current_cart->next;//link
+    else {
+        previous_cart->next = current_cart->next;
     }
 
     previous_cartitem = current_cart->first_item;
@@ -342,44 +329,43 @@ Cart *remove_cart(Cart *cart_head,char *cid) {
     return cart_head;
 }
 
-
-int import(FILE *in,char *split, Product **product, int batches) {
-    in = fopen(split, "r");
+int import(char *split, Product **product, int batches) {
+    FILE *in = fopen(split, "r");
     if (in == NULL) {
         printf("ERR FILE_OPEN\n");
         return 0;
     }
-    char info[81];
+    char info[256];
     char temp_pid[16] = "";
     char temp_name[35] = "";
     int  temp_qty;
     int  temp_unit_cost;
     int  batches_in_this_import = 0;
-    while(fgets(info, 80, in) != NULL) {
+    while(fgets(info, sizeof info, in) != NULL) {
         batches++;
         batches_in_this_import++;
         info[strcspn(info, "\r\n")] = '\0';
         
         parse_stock_line(info, temp_pid
         , temp_name, &temp_qty, &temp_unit_cost);
-        if (*product != NULL) {//not the first product
+        if (*product != NULL) {
             Product *temp_product = find_product(*product, temp_pid);
-            if (temp_product == NULL) {//this product is new
-                Product *temp_product_tail = get_product_tail(product);//find the last product
-                temp_product_tail->next = create_product(temp_pid, temp_name);//link the new product
+            if (temp_product == NULL) {
+                Product *temp_product_tail = get_product_tail(product);
+                temp_product_tail->next = create_product(temp_pid, temp_name);
 
-                Batch *temp_batch = create_batch(temp_qty, temp_unit_cost, batches);//create a new batch
-                append_batch(temp_product_tail->next, temp_batch);//link the batch under this product (temp_product_tail->next)
+                Batch *temp_batch = create_batch(temp_qty, temp_unit_cost, batches);
+                append_batch(temp_product_tail->next, temp_batch);
             }
-            else {//already have this product
-                Batch *temp_batch = create_batch(temp_qty, temp_unit_cost, batches);//create a new batch
-                append_batch(temp_product, temp_batch);//link the batch under this product (temp_product)
+            else {
+                Batch *temp_batch = create_batch(temp_qty, temp_unit_cost, batches);
+                append_batch(temp_product, temp_batch);
             }
         }
-        else {//no any product yet
-            *product = create_product(temp_pid, temp_name);//link this product as head
-            Batch *temp_batch = create_batch(temp_qty, temp_unit_cost, batches);//create the first batch
-            append_batch(*product, temp_batch);//link the batch under this product (*product)
+        else {
+            *product = create_product(temp_pid, temp_name);
+            Batch *temp_batch = create_batch(temp_qty, temp_unit_cost, batches);
+            append_batch(*product, temp_batch);
         }   
         
     }
@@ -411,7 +397,7 @@ void query(Product *product_head, char *pid) {
     }
     price = temp->price;
     Batch *scan_batch = temp->first_batch;
-    while(scan_batch != NULL) {//get total stocks
+    while(scan_batch != NULL) {
         stock += scan_batch->qty;
         scan_batch = scan_batch->next;
     }
@@ -423,7 +409,7 @@ void query(Product *product_head, char *pid) {
     }
     scan_batch = temp->first_batch;
     if (stock == 0) return;
-    while(scan_batch != NULL) {//get every single batch info
+    while(scan_batch != NULL) {
         batch_id = scan_batch->batch_id;
         qty = scan_batch->qty; 
         unit_cost = scan_batch->unit_cost;
@@ -432,18 +418,6 @@ void query(Product *product_head, char *pid) {
     }
     return;
 }
-
-/*
-REPORT
-  <pid> stock=<stock> value=<value>
-  ...
-REVENUE <revenue>
-COGS <cogs>
-GIFTCOST <gift_cost>
-PROFIT <profit>
-*/
-
-//stock greater than 0
 
 void report(Product *product_head, Totals *totals) {
     printf("REPORT\n");
@@ -460,16 +434,9 @@ void report(Product *product_head, Totals *totals) {
 
     Product *record[101];
     int i = 0;
-    while(temp_product != NULL) {
-        stock = 0;
-
-        Batch *temp_batch = temp_product->first_batch;
-        while(temp_batch != NULL) {
-            stock += temp_batch->qty;
-            if (stock > 0) {
-                record[i++] = temp_product;
-                break;
-            }
+    while (temp_product != NULL) {
+        if (get_stock(temp_product) > 0) {
+            record[i++] = temp_product;
         }
         temp_product = temp_product->next;
     }
@@ -488,32 +455,12 @@ void report(Product *product_head, Totals *totals) {
         if (stock > 0)
             printf("  %s stock=%d value=%d\n",record[j]->pid, stock, value);
     }
-    /*REVENUE <revenue>
-    COGS <cogs>
-    GIFTCOST <gift_cost>
-    PROFIT <profit>*/
+
     printf("REVENUE %d\n", totals->revenue);
     printf("COGS %d\n", totals->cogs);
     printf("GIFTCOST %d\n", totals->gift_cost);
     printf("PROFIT %d\n", totals->revenue - totals->cogs - totals->gift_cost);
 }
-
-/*
-while(temp_product != NULL) {
-        stock = 0;
-        value = 0;
-
-        Batch *temp_batch = temp_product->first_batch;
-        while(temp_batch != NULL) {
-            stock += temp_batch->qty;
-            value += (temp_batch->qty * temp_batch->unit_cost);
-            temp_batch = temp_batch->next;
-        }
-        if (stock > 0)
-            printf("  %s stock=%d value=%d\n",temp_product->pid, stock, value);
-        temp_product = temp_product->next;
-    }
-*/
 
 int sort_pid(const void *a, const void *b) {
     const Product *x = *(Product *const *)a;
@@ -647,23 +594,19 @@ Cart *free_all_carts(Cart *c_head) {
 
 void load(FILE *in, int *batches, Product **product_head,
           Promo *promo, Totals *totals) {
-    char line[131];
+    char line[256];
     int next_batch_id;
     int product_count;
     int batch_count;
     Product *tail = NULL;
 
-    /* 清除原本的商品與批次 */
     *product_head = free_all(*product_head);
 
-    /* 1. NEXT_BATCH */
     fgets(line, sizeof line, in);
     sscanf(line, "NEXT_BATCH %d", &next_batch_id);
 
-    /* main 的 batches 記錄最後使用的編號 */
     *batches = next_batch_id - 1;
 
-    /* 2. PRODUCTS */
     fgets(line, sizeof line, in);
     sscanf(line, "PRODUCTS %d", &product_count);
 
@@ -672,21 +615,17 @@ void load(FILE *in, int *batches, Product **product_head,
         char name[35];
         int price;
 
-        /* 商品的第一行：pid price */
         fgets(line, sizeof line, in);
         sscanf(line, "%15s %d", pid, &price);
 
-        /* 商品的第二行：完整名稱，保留空白 */
         fgets(name, sizeof name, in);
         name[strcspn(name, "\r\n")] = '\0';
 
         Product *new_product = create_product(pid, name);
         if (new_product == NULL) exit(EXIT_FAILURE);
 
-        /* 還原售價，包含未定價的 -1 */
         new_product->price = price;
 
-        /* 接到商品串列尾端 */
         if (*product_head == NULL) {
             *product_head = new_product;
         } else {
@@ -695,7 +634,6 @@ void load(FILE *in, int *batches, Product **product_head,
         tail = new_product;
     }
 
-    /* 3. PROMO */
     fgets(line, sizeof line, in);
     sscanf(line, "PROMO %d", &promo->active);
 
@@ -705,12 +643,10 @@ void load(FILE *in, int *batches, Product **product_head,
                promo->A, &promo->N, promo->B, &promo->P);
     }
 
-    /* 4. TOTALS */
     fgets(line, sizeof line, in);
     sscanf(line, "TOTALS %d %d %d",
            &totals->revenue, &totals->cogs, &totals->gift_cost);
 
-    /* 5. BATCHES */
     fgets(line, sizeof line, in);
     sscanf(line, "BATCHES %d", &batch_count);
 
@@ -726,10 +662,8 @@ void load(FILE *in, int *batches, Product **product_head,
         Batch *batch = create_batch(qty, unit_cost, batch_id);
         if (batch == NULL) exit(EXIT_FAILURE);
 
-        /* 檔案已按 FIFO 排列，依序接到尾端 */
         append_batch(product, batch);
     }
 
     printf("OK LOAD\n");
 }
-
