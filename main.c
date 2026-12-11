@@ -90,6 +90,9 @@ int main(void) {
             promof(&promo);
         }
 
+        if (strcmp(line, "SAVE") == 0) {
+        
+        }
 
         if (strcmp(line, "QUIT") == 0) {
             puts("BYE");

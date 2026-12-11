@@ -235,13 +235,36 @@ Cart *checkout(Product *product_head, Cart *cart_head, Totals *totals, Promo *pr
         }
         TOTAL += sub_TOTAL;
     }
+    
     totals->revenue += TOTAL;
     totals->cogs += COST;
-    //totals->gift_cost += 
     printf("TOTAL %d\n", TOTAL);
     printf("COST %d\n", COST);
-    printf("GIFT none\n");//"GIFT %s @%d\n"////////////////
-    printf("PROFIT %d\n", TOTAL - COST);
+    int gift_num = 0;
+    int gift_cost = 0;
+    gift_num += (TOTAL / 1000);
+    if (gift_num != 0) {
+        for (int j = 0; j < gift_num; j++) {
+            Product *gift = pick_gift(product_head);
+            if (gift == NULL && j == 0) {
+                printf("GIFT none\n");
+                printf("GIFT_SHORT %d\n", gift_num);
+                break;
+            }
+            else if (gift == NULL && j != 0) {
+                printf("GIFT_SHORT %d\n", gift_num - j);
+                break;
+            }
+            int gift_unit_cost = take_stock(gift, 1);
+            gift_cost += gift_unit_cost;
+            printf("GIFT %s @%d\n", gift->pid, gift_unit_cost);
+        }
+        totals->gift_cost += gift_cost;
+    }
+    else {
+    printf("GIFT none\n");
+    }
+    printf("PROFIT %d\n", TOTAL - COST - gift_cost);
     cart_head = remove_cart(cart_head, cid);
     return cart_head;
 }
@@ -507,7 +530,31 @@ void promof(Promo *promo) {
 }
 
 Product *pick_gift(Product *product_head) {
-    
+    Product *product = product_head;
+    Product *record[101];
+    int i = 0;
+    while(product != NULL) {
+        if (product->price != -1 && product->first_batch != NULL && product->first_batch->qty != 0) {
+            record[i++] = product;
+        }
+        product = product->next;
+    }
+    if (i == 0) return NULL;
+    qsort(record, i, sizeof(Product*), sort_gift);
+    return record[0];
 }
 
+int sort_gift(const void *a, const void *b) {
+    const Product *x = *(Product *const *)a;
+    const Product *y = *(Product *const *)b;
+    if (x->price - x->first_batch->unit_cost < 
+        y->price - y->first_batch->unit_cost)//x在前
+        return -1;
+    if (x->price - x->first_batch->unit_cost > 
+        y->price - y->first_batch->unit_cost)
+        return 1;
+    if (strcmp(x->pid, y->pid) < 0) return -1;
+    if (strcmp(x->pid, y->pid) > 0) return 1;
+    return 0;
+}
 

@@ -111,5 +111,7 @@ int take_stock(Product *product, int qty);
 void promof(Promo *promo);
 
 Product *pick_gift(Product *product_head);
+int sort_gift(const void *a, const void *b);
+
 
 #endif
