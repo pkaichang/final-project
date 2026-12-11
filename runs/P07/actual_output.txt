@@ -9,8 +9,10 @@ TOTAL 9
 COST 2
 GIFT none
 PROFIT 7
+OK SAVE
 OK PRICE A 30
-QUERY A Sample Item price=30 stock=5
+OK LOAD
+QUERY A Sample Item price=20 stock=5
   #1 qty=2 cost=5
   #2 qty=3 cost=7
 QUERY B Unpriced Item price=none stock=1
@@ -23,4 +25,5 @@ REVENUE 9
 COGS 2
 GIFTCOST 0
 PROFIT 7
+OK SAVE
 BYE

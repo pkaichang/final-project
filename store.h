@@ -113,5 +113,13 @@ void promof(Promo *promo);
 Product *pick_gift(Product *product_head);
 int sort_gift(const void *a, const void *b);
 
+void save(FILE *out, int batches, Product *product_head, Promo *promo, Totals *totals);
+
+Product *free_all(Product *product_head);
+
+Cart *free_all_carts(Cart *c_head);
+
+void load(FILE *in, int *batches, Product **product_head,
+          Promo *promo, Totals *totals);
 
 #endif

@@ -6,7 +6,7 @@
 //#include <>
 
 int main(void) {
-    FILE *in = NULL;
+    FILE *in = NULL, *out = NULL;
     int batches = 0;
     char line[131];
     char pid[16];
@@ -90,11 +90,34 @@ int main(void) {
             promof(&promo);
         }
 
-        if (strcmp(line, "SAVE") == 0) {
-        
+        if (strncmp(line, "SAVE", 4) == 0) {
+            char *split = strtok(line, " ");
+            split = strtok(NULL, " ");
+            out = fopen(split, "w");
+            if (out == NULL) {
+                printf("ERR FILE_OPEN\n");
+                continue;
+            }
+            save(out, batches + 1, head, &promo, &totals);
+            fclose(out);
+        }
+
+        if (strncmp(line, "LOAD", 4) == 0) {
+            char *split = strtok(line, " ");
+            split = strtok(NULL, " ");
+            in = fopen(split, "r");
+            if (in == NULL) {
+                printf("ERR FILE_OPEN\n");
+                continue;
+            }
+            c_head = free_all_carts(c_head);
+            load(in, &batches, &head, &promo, &totals);
+            fclose(in);
         }
 
         if (strcmp(line, "QUIT") == 0) {
+            head = free_all(head);
+            c_head = free_all_carts(c_head);
             puts("BYE");
             return 0;
         }
